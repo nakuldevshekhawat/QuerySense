@@ -588,14 +588,20 @@ div[class*="st-key-qs_dark_panel"] [data-testid="stCode"] pre {
     border-radius: 12px !important;
 }
 
-/* Alert banners inside purple/dark panel: high-contrast dark pill card */
+/* Alert banners & status widgets inside purple/dark panels: keep light background with crisp dark text */
+div[class*="st-key-qs_dark_panel"] [data-testid="stAlert"],
 div[class*="st-key-qs_purple_detail"] [data-testid="stAlert"] {
-    background-color: rgba(20, 21, 34, 0.65) !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
     border-radius: 14px !important;
 }
-div[class*="st-key-qs_purple_detail"] [data-testid="stAlert"] * {
-    color: #FFFFFF !important;
+div[class*="st-key-qs_dark_panel"] [data-testid="stAlert"] *,
+div[class*="st-key-qs_purple_detail"] [data-testid="stAlert"] *,
+div[class*="st-key-qs_dark_panel"] [data-testid="stAlert"] [data-testid="stMarkdownContainer"] *,
+div[class*="st-key-qs_purple_detail"] [data-testid="stAlert"] [data-testid="stMarkdownContainer"] *,
+div[class*="st-key-qs_dark_panel"] [data-testid="stStatusWidget"] *,
+div[class*="st-key-qs_purple_detail"] [data-testid="stStatusWidget"] *,
+div[class*="st-key-qs_dark_panel"] [data-testid="stStatusWidget"] [data-testid="stMarkdownContainer"] *,
+div[class*="st-key-qs_purple_detail"] [data-testid="stStatusWidget"] [data-testid="stMarkdownContainer"] * {
+    color: #111827 !important;
 }
 
 /* Input inside purple detail card */

@@ -151,8 +151,8 @@ def _handle_new_question(
     with st.status("Analyzing question & checking ambiguity...", expanded=True) as status:
         st.write("1. Extracting entities, filters, and schema references...")
         try:
-            nlp_analysis = nlp_processor.analyze(
-                question, schema_prompt_text=schema_prompt, valid_schema=valid_schema
+            nlp_analysis = nlp_processor.analyze_locally(
+                question, valid_schema=valid_schema
             )
             st.write("2. Running Ambiguity Detection Engine...")
             ambiguity = ambiguity_detector.detect(
