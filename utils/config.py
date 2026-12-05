@@ -13,8 +13,9 @@ PLACEHOLDER_KEYS = {"", "your_gemini_api_key_here", "none", "null"}
 
 # Suggested Gemini Flash models supported by the google-genai SDK
 RECOMMENDED_FLASH_MODELS = [
-    "gemini-3.5-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
     "gemini-3.6-flash",
     "gemini-3.7-flash",
     "gemini-3.8-flash",
@@ -33,7 +34,7 @@ class AppConfig:
     # AI Provider settings
     ai_provider: str = "Google Gemini"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     # Database settings
     db_backend: str = "sqlite"
@@ -105,7 +106,7 @@ def get_config(reload_env: bool = False) -> AppConfig:
         load_dotenv(dotenv_path=env_file, override=reload_env)
 
     raw_key = _get_setting("GEMINI_API_KEY", "")
-    raw_model = _get_setting("GEMINI_MODEL", "gemini-3.5-flash") or "gemini-3.5-flash"
+    raw_model = _get_setting("GEMINI_MODEL", "gemini-3.5-flash-lite") or "gemini-3.5-flash-lite"
     raw_backend = (_get_setting("DB_BACKEND", "sqlite") or "sqlite").lower()
     raw_sqlite = _get_setting("SQLITE_DB_PATH", "data/sample.db") or "data/sample.db"
     raw_history = _get_setting("HISTORY_DB_PATH", "data/query_history.db") or "data/query_history.db"

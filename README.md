@@ -105,7 +105,7 @@ python -m database.sample_data
    cp .env.example .env
    ```
 
-   Edit `.env` and set your `GEMINI_API_KEY` (obtained from Google AI Studio) and preferred Gemini Flash model (default: `gemini-3.5-flash`).
+   Edit `.env` and set your `GEMINI_API_KEY` (obtained from Google AI Studio) and preferred Gemini Flash model (default: `gemini-3.5-flash-lite`).
 
    > **Note:** If `GEMINI_API_KEY` is omitted, the app still starts cleanly so you can inspect the schema, test SQL validation/execution in SQL Workspace, explore Analytics, and preview ambiguity detection.
 

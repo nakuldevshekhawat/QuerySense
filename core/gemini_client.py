@@ -35,7 +35,7 @@ class GeminiClient(LLMProvider):
     ) -> None:
         cfg = config or get_config()
         self._api_key = (api_key if api_key is not None else cfg.gemini_api_key).strip()
-        self._model = (model if model is not None else cfg.gemini_model).strip() or "gemini-3.5-flash"
+        self._model = (model if model is not None else cfg.gemini_model).strip() or "gemini-3.5-flash-lite"
         self._client: Optional[genai.Client] = None
 
     @property
@@ -67,9 +67,13 @@ class GeminiClient(LLMProvider):
 
         status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
 
-        if status_code in (401, 403) or any(
-            tok in lower_msg for tok in ("api key", "permission_denied", "unauthenticated", "invalid argument")
-        ) and "model" not in lower_msg:
+        if status_code in (401, 403) or (
+            any(
+                tok in lower_msg
+                for tok in ("api key not valid", "api_key_invalid", "permission_denied", "unauthenticated")
+            )
+            and "model" not in lower_msg
+        ):
             return LLMAuthenticationError(
                 "Authentication failed with Google Gemini API. Please verify your GEMINI_API_KEY in .env."
             )
@@ -125,7 +129,11 @@ class GeminiClient(LLMProvider):
                 config=gen_config,
             )
         except genai_errors.APIError as exc:
-            if "thinking" in str(exc).lower():
+            err_lower = str(exc).lower()
+            status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+            if "thinking_config" in config_kwargs and (
+                "thinking" in err_lower or status_code == 400
+            ):
                 config_kwargs.pop("thinking_config", None)
                 try:
                     response = client.models.generate_content(
@@ -135,6 +143,24 @@ class GeminiClient(LLMProvider):
                     )
                 except Exception as retry_exc:
                     raise self._translate_api_error(retry_exc) from retry_exc
+            elif (
+                status_code == 429 or "resource_exhausted" in err_lower or "quota" in err_lower
+            ) and self._model not in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"):
+                # Automatic fallback to lighter Flash models with higher free-tier quota
+                last_exc: Exception = exc
+                for fallback_model in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"):
+                    try:
+                        response = client.models.generate_content(
+                            model=fallback_model,
+                            contents=prompt,
+                            config=gen_config,
+                        )
+                        self._model = fallback_model
+                        break
+                    except Exception as fb_exc:
+                        last_exc = fb_exc
+                else:
+                    raise self._translate_api_error(last_exc) from last_exc
             else:
                 raise self._translate_api_error(exc) from exc
         except Exception as exc:
